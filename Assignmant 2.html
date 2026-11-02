@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration & Result Management System</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: #e5e7eb;
+      --radius: 10px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    header h1 {
+      color: var(--primary);
+      font-size: 2rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    /* Grid Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 25px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin-bottom: 20px;
+      font-size: 1.3rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+    }
+
+    .marks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.8rem;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+      margin-top: 10px;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      width: auto;
+    }
+
+    .btn-danger:hover {
+      background-color: #dc2626;
+    }
+
+    /* Result Preview Card */
+    .result-details {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+
+    .badge.pass {
+      background-color: #d1fae5;
+      color: var(--success);
+    }
+
+    .badge.fail {
+      background-color: #fee2e2;
+      color: var(--danger);
+    }
+
+    /* Records Table */
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    th {
+      background-color: #f9fafb;
+      font-weight: 600;
+    }
+
+    /* Responsive Queries */
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .marks-grid {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Student Registration & Result System</h1>
+      <p>Enter details, evaluate results, and save to Local Storage</p>
+    </header>
+
+    <div class="main-grid">
+      <!-- Registration Form -->
+      <section class="card">
+        <h2>Register Student</h2>
+        <form id="studentForm">
+          <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" placeholder="e.g. Jane Doe" required>
+            <div class="error-msg" id="nameError">Name must contain only letters.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="rollNo">Roll Number / ID</label>
+            <input type="text" id="rollNo" placeholder="e.g. R-101" required>
+            <div class="error-msg" id="rollError">Roll number is required.</div>
+          </div>
+
+          <div class="form-group">
+            <label>Subject Marks (Out of 100)</label>
+            <div class="marks-grid">
+              <div>
+                <input type="number" id="maths" placeholder="Maths" min="0" max="100" required>
+              </div>
+              <div>
+                <input type="number" id="science" placeholder="Science" min="0" max="100" required>
+              </div>
+              <div>
+                <input type="number" id="english" placeholder="English" min="0" max="100" required>
+              </div>
+            </div>
+            <div class="error-msg" id="marksError">Marks must be between 0 and 100.</div>
+          </div>
+
+          <button type="submit" class="btn">Calculate & Save Result</button>
+        </form>
+      </section>
+
+      <!-- Latest Result Preview -->
+      <section class="card">
+        <h2>Latest Evaluated Result</h2>
+        <div id="emptyResultMsg" style="color: var(--text-muted); text-align: center; margin-top: 40px;">
+          Submit the form to generate and view the result card.
+        </div>
+        <div id="resultContent" class="result-details" style="display: none;">
+          <div class="detail-row"><span>Student Name:</span> <strong id="resName"></strong></div>
+          <div class="detail-row"><span>Roll Number:</span> <strong id="resRoll"></strong></div>
+          <div class="detail-row"><span>Total Marks:</span> <strong id="resTotal"></strong> / 300</div>
+          <div class="detail-row"><span>Percentage:</span> <strong id="resPercentage"></strong></div>
+          <div class="detail-row"><span>Grade:</span> <strong id="resGrade"></strong></div>
+          <div class="detail-row">
+            <span>Status:</span>
+            <span id="resStatus" class="badge"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Persistent Records Table -->
+    <section class="card">
+      <h2>
+        Stored Students Records (Local Storage)
+        <button class="btn btn-danger" onclick="clearAllRecords()">Clear All</button>
+      </h2>
+      <div class="table-responsive">
+        <table id="recordsTable">
+          <thead>
+            <tr>
+              <th>Roll No</th>
+              <th>Name</th>
+              <th>Maths</th>
+              <th>Science</th>
+              <th>English</th>
+              <th>Total</th>
+              <th>Percentage</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- Dynamic rows will be inserted here -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Constants
+    const STORAGE_KEY = 'STUDENT_RECORDS';
+    const PASSING_MARKS = 35; // Minimum passing mark per subject
+
+    // DOM Elements
+    const form = document.getElementById('studentForm');
+    const tableBody = document.getElementById('tableBody');
+    const resultContent = document.getElementById('resultContent');
+    const emptyResultMsg = document.getElementById('emptyResultMsg');
+
+    // Initialize application: Render records on load
+    document.addEventListener('DOMContentLoaded', displayStoredRecords);
+
+    // Form Submit Event Handler
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      // Extract Inputs
+      const fullName = document.getElementById('fullName').value.trim();
+      const rollNo = document.getElementById('rollNo').value.trim();
+      const maths = parseFloat(document.getElementById('maths').value);
+      const science = parseFloat(document.getElementById('science').value);
+      const english = parseFloat(document.getElementById('english').value);
+
+      // 1. Validation
+      if (!validateInputs(fullName, rollNo, maths, science, english)) {
+        return;
+      }
+
+      // 2. Calculations
+      const total = maths + science + english;
+      const percentage = parseFloat((total / 3).toFixed(2));
+      
+      // Determine Pass/Fail (Must score >= 35 in all subjects)
+      const isPassed = maths >= PASSING_MARKS && science >= PASSING_MARKS && english >= PASSING_MARKS;
+      const status = isPassed ? 'Pass' : 'Fail';
+      const grade = calculateGrade(percentage, isPassed);
+
+      // 3. Create Student Data Object
+      const student = {
+        id: Date.now(), // Unique ID
+        fullName,
+        rollNo,
+        maths,
+        science,
+        english,
+        total,
+        percentage,
+        grade,
+        status
+      };
+
+      // 4. Dynamically Display Result in UI
+      displayResultCard(student);
+
+      // 5. Save to Local Storage (Convert to JSON)
+      saveStudentToLocalStorage(student);
+
+      // 6. Refresh Table and Reset Form
+      displayStoredRecords();
+      form.reset();
+    });
+
+    // Validation Function
+    function validateInputs(name, roll, m, s, e) {
+      let isValid = true;
+      const nameError = document.getElementById('nameError');
+      const marksError = document.getElementById('marksError');
+
+      // Validate Name (Only Letters and Spaces)
+      if (!/^[a-zA-Z\s]+$/.test(name)) {
+        nameError.style.display = 'block';
+        isValid = false;
+      } else {
+        nameError.style.display = 'none';
+      }
+
+      // Validate Marks Range
+      if ([m, s, e].some(mark => isNaN(mark) || mark < 0 || mark > 100)) {
+        marksError.style.display = 'block';
+        isValid = false;
+      } else {
+        marksError.style.display = 'none';
+      }
+
+      return isValid;
+    }
+
+    // Grade Calculation Helper
+    function calculateGrade(percentage, isPassed) {
+      if (!isPassed) return 'F';
+      if (percentage >= 85) return 'A+';
+      if (percentage >= 70) return 'A';
+      if (percentage >= 55) return 'B';
+      if (percentage >= 40) return 'C';
+      return 'D';
+    }
+
+    // Display Current Result Card
+    function displayResultCard(student) {
+      emptyResultMsg.style.display = 'none';
+      resultContent.style.display = 'flex';
+
+      document.getElementById('resName').textContent = student.fullName;
+      document.getElementById('resRoll').textContent = student.rollNo;
+      document.getElementById('resTotal').textContent = student.total;
+      document.getElementById('resPercentage').textContent = `${student.percentage}%`;
+      document.getElementById('resGrade').textContent = student.grade;
+
+      const badge = document.getElementById('resStatus');
+      badge.textContent = student.status;
+      badge.className = `badge ${student.status.toLowerCase()}`;
+    }
+
+    // Local Storage: Save Data
+    function saveStudentToLocalStorage(student) {
+      const records = getRecordsFromStorage();
+      records.push(student);
+      // Object to JSON string conversion
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    // Local Storage: Retrieve Data
+    function getRecordsFromStorage() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      // JSON string to JavaScript Object parsing
+      return data ? JSON.parse(data) : [];
+    }
+
+    // Render Records into Table
+    function displayStoredRecords() {
+      const records = getRecordsFromStorage();
+      tableBody.innerHTML = '';
+
+      if (records.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="9" style="text-align:center; color: var(--text-muted);">No records found in storage.</td></tr>`;
+        return;
+      }
+
+      records.forEach(student => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${escapeHtml(student.rollNo)}</td>
+          <td>${escapeHtml(student.fullName)}</td>
+          <td>${student.maths}</td>
+          <td>${student.science}</td>
+          <td>${student.english}</td>
+          <td>${student.total}</td>
+          <td>${student.percentage}%</td>
+          <td><span class="badge ${student.status.toLowerCase()}">${student.status}</span></td>
+          <td>
+            <button class="btn btn-danger" onclick="deleteRecord(${student.id})">Delete</button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    // Delete single record
+    function deleteRecord(id) {
+      let records = getRecordsFromStorage();
+      records = records.filter(student => student.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      displayStoredRecords();
+    }
+
+    // Clear all records
+    function clearAllRecords() {
+      if (confirm('Are you sure you want to delete all saved records?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        displayStoredRecords();
+      }
+    }
+
+    // XSS Prevention Helper
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.innerText = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
